@@ -8,7 +8,8 @@ const port = Number(process.env.PORT ?? 4173);
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".wasm": "application/wasm", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
 
 const rules = [];
-for (const line of (await readFile(join(root, "_headers"), "utf8")).split("\n")) {
+// BARE=1 sends no security headers, like AWS Amplify.
+if (!process.env.BARE) for (const line of (await readFile(join(root, "_headers"), "utf8")).split("\n")) {
   if (line.startsWith("/")) rules.push({ prefix: line.trim().replace(/\*$/, ""), wild: line.trim().endsWith("*"), headers: [] });
   else if (line.trim()) rules.at(-1).headers.push([line.slice(0, line.indexOf(":")).trim(), line.slice(line.indexOf(":") + 1).trim()]);
 }

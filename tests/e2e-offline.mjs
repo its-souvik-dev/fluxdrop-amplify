@@ -1,6 +1,6 @@
 import { ok, start, suite } from "./helpers.mjs";
 
-const ctx = await start(4187);
+const ctx = await start(4187, { bare: true });
 const context = await ctx.browser.newContext({ acceptDownloads: true });
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
@@ -22,7 +22,7 @@ process.exit(await suite("offline", [
     await page.getByRole("radio", { name: "AVIF" }).click();
     const [d] = await Promise.all([page.waitForEvent("download"), page.getByTestId("save").click()]);
     ok(d.suggestedFilename().endsWith(".avif"), d.suggestedFilename());
-    await page.goto(`${ctx.base}/drop/`);
+    await page.goto(`${ctx.base}/drop/#nearby`);
     await page.waitForFunction(() => document.querySelector('[data-testid="copy-link"]')?.dataset.link);
     await page.goto(`${ctx.base}/nowhere/`); await page.getByText("There’s no page here").waitFor();
   }],
@@ -31,5 +31,7 @@ process.exit(await suite("offline", [
     await page.goto(ctx.base);
     ok(await page.evaluate(() => fetch("https://example.com", { mode: "no-cors" }).then(() => "allowed", () => "blocked")) === "blocked", "a request got out");
     ok(await page.evaluate(() => { const s = document.createElement("script"); s.textContent = "window.injected=1"; document.head.append(s); return window.injected; }) === undefined, "an injected script ran");
+    const r = await page.goto(`${ctx.base}/about/`);
+    ok(/frame-ancestors 'none'/.test(r.headers()["content-security-policy"] ?? ""), "saved pages have no security headers");
   }],
 ], ctx));

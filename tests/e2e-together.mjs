@@ -29,7 +29,7 @@ process.exit(await suite("together", [
   }],
   ["shares a screen, stops, and shares the other way", async () => {
     for (const [from, to] of [[a, b], [b, a]]) {
-      await from.getByRole("link", { name: "Devices" }).first().click(); await nav(from, "Share screen");
+      await from.getByRole("link", { name: "Share" }).first().click(); await nav(from, "Share screen");
       await from.getByRole("button", { name: "Choose what to share" }).click();
       await from.getByTestId("my-screen").waitFor();
       // The second time round, that device is already on the page that shows it.
@@ -40,7 +40,7 @@ process.exit(await suite("together", [
     }
   }],
   ["still sends files afterwards, from any page", async () => {
-    await a.getByRole("link", { name: "Devices" }).first().click();
+    await a.getByRole("link", { name: "Share" }).first().click();
     await a.getByTestId("send-input").setInputFiles({ name: "n.txt", mimeType: "text/plain", buffer: Buffer.from("hi") });
     await b.getByText(/wants to send 1 file/).waitFor(); await nav(b, "Review");
     await b.getByRole("button", { name: "Accept", exact: true }).click();

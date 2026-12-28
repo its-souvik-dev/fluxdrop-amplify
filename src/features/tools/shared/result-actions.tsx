@@ -54,7 +54,7 @@ export function ResultActions({ label = "Save", outputs, prepare, busy, disabled
   return (
     <div className="flex flex-col gap-2">
       <Button size="lg" onClick={save} disabled={off} data-testid="save"><Download />{working || busy ? "Working…" : label}</Button>
-      <Button variant="outline" disabled={off} onClick={withFiles((f) => { queue(f); router.push("/drop/"); })}><Send />Send to a device</Button>
+      <Button variant="outline" disabled={off} onClick={withFiles((f) => { queue(f); router.push("/drop/"); })}><Send />Send</Button>
       {next ? (
         <ul className="mt-1 border-y">
           {followUps.map((t) => (

@@ -1,15 +1,25 @@
 /**
+ * Two small jobs for FluxDrop: keeping files for a day (files.ts), and introducing two
+ * browsers that want to talk directly (this file).
+ *
  * Introduces two browsers to each other by a six-digit code, then forgets them.
  *
  * It passes on exactly one message each way: the connection details the browsers need to
- * reach each other directly. Files and text never come here. Nothing is written down.
+ * reach each other directly. Nothing about them is written down.
  *
  *   /host        opens a room and gets a code
  *   /join/123456 enters it. The first to do so uses the code up.
  */
 import { DurableObject } from "cloudflare:workers";
+import { files, type Shelf } from "./files";
 
-interface Env {
+export { Shelf } from "./files";
+
+export interface Env {
+  SHELF: DurableObjectNamespace<Shelf>;
+  FILES: R2Bucket;
+  /** Most bytes to hold at once, for everyone together. */
+  MAX_STORED: string;
   ROOMS: DurableObjectNamespace<Room>;
   HOSTS: RateLimit;
   GUESSES: RateLimit;
@@ -44,8 +54,17 @@ function visitor(request: Request): string {
 export default {
   async fetch(request, env): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (request.headers.get("Upgrade") !== "websocket") return new Response("FluxDrop introducer\n", { status: pathname === "/" ? 200 : 404 });
-    if (!env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()).includes(request.headers.get("Origin") ?? "")) return new Response("This site isn't allowed.\n", { status: 403 });
+    if (pathname === "/") return new Response("FluxDrop introducer\n");
+    const origin = request.headers.get("Origin") ?? "";
+    if (!env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()).includes(origin)) return new Response("This site isn't allowed.\n", { status: 403 });
+    if (request.headers.get("Upgrade") !== "websocket") {
+      const cors = { "Access-Control-Allow-Origin": origin, Vary: "Origin" };
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE", "Access-Control-Allow-Headers": "Content-Type, X-Upload, X-Token", "Access-Control-Max-Age": "86400" } });
+      const res = await files(request, env, pathname.slice(1).split("/"), visitor(request));
+      const out = new Response(res.body, res);
+      for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+      return out;
+    }
 
     if (pathname === "/host") {
       if (!(await env.HOSTS.limit({ key: visitor(request) })).success) return refuse(SLOW_DOWN);

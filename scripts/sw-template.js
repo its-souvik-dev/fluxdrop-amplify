@@ -4,6 +4,9 @@ const SHELL = "__SHELL__";
 const ENGINES = "__ENGINES__";
 const FILES = __FILES__;
 const known = new Set(FILES);
+// Some hosts can't send these, so saved pages and workers get them here.
+const RULES = __HEADERS__;
+const guarded = (hit) => { const h = new Headers(hit.headers); for (const k in RULES) h.set(k, RULES[k]); return new Response(hit.body, { status: hit.status, headers: h }); };
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
@@ -31,7 +34,7 @@ self.addEventListener("fetch", (e) => {
       if (!hit) return fetch(request);
       // A cached response carries its own address, which makes a worker lose the settings
       // the bundler puts after the "#". A fresh response keeps the address that was asked for.
-      return request.destination === "worker" ? new Response(hit.body, { headers: hit.headers }) : hit;
+      return request.destination === "worker" || request.mode === "navigate" ? guarded(hit) : hit;
     })());
   } else if (path.startsWith("/engines/") && path !== "/engines/index.json") {
     e.respondWith((async () => {

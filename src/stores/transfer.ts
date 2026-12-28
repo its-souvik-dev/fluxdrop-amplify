@@ -81,7 +81,7 @@ let peer: Peer | null = null;
 let lobby: Lobby | null = null;
 let attempt = 0;
 let deadline: ReturnType<typeof setTimeout>;
-const session = crypto.randomUUID();
+export const session = crypto.randomUUID();
 
 function deviceName(): string {
   const ua = navigator.userAgent;
@@ -92,7 +92,7 @@ function deviceName(): string {
 
 /** Received files wait in private storage until saved. Folders left by closed tabs are removed. */
 let tidied = false;
-async function tidyStorage() {
+export async function tidyStorage() {
   if (tidied) return;
   tidied = true;
   try {
@@ -105,6 +105,8 @@ async function tidyStorage() {
   } catch { /* Storage is blocked here; files are kept in memory instead. */ }
 }
 
+/** Remembers that the file and code service was used, for the privacy page. */
+export const noteContact = () => useTransfer.setState((s) => ({ contacted: [...new Set([...s.contacted, new URL(INTRODUCER).host])] }));
 const linkFor = (code: string) => `${location.origin}/drop/#c=${code}`;
 
 export const useTransfer = create<TransferState>((set, get) => {

@@ -14,7 +14,7 @@ const open = async (n) => {
 };
 const a = await open("A"), b = await open("B");
 const codeOf = async (p) => { await p.locator("[data-testid=my-code]").waitFor(); return p.getByTestId("my-code").getAttribute("data-code"); };
-const show = async (p) => { await p.goto(`${ctx.base}/drop/`); await p.getByRole("button", { name: "Use a six-digit code" }).click(); };
+const show = async (p) => { await p.goto("about:blank"); await p.goto(`${ctx.base}/drop/#nearby`); await p.getByRole("button", { name: "Use a six-digit code" }).click(); };
 const type = async (p, code) => { await p.getByLabel("Code on the other device").fill(code); await p.getByRole("button", { name: "Connect", exact: true }).click(); };
 const meet = async () => { await Promise.all([show(a), show(b)]); await type(b, await codeOf(a)); return Promise.all([a, b].map((p) => p.getByTestId("check-words").innerText())); };
 
@@ -22,7 +22,7 @@ const failed = await suite("codes", [
   ["contacts nothing until a code is chosen", async () => {
     const sockets = [];
     a.on("websocket", (w) => sockets.push(w.url()));
-    await a.goto(`${ctx.base}/drop/`);
+    await a.goto(`${ctx.base}/drop/#nearby`);
     await a.waitForFunction(() => document.querySelector('[data-testid="copy-link"]')?.dataset.link);
     ok(!sockets.length && await a.evaluate(() => window.pc.getConfiguration().iceServers.length) === 0, "something was contacted");
   }],

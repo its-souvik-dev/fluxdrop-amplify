@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = { title: "About", description: "What FluxDrop is, and what it can’t do." };
 
 const LIMITS = [
-  ["Both devices must be open", "Files move only while FluxDrop is open on each one. There are no links that work later."],
-  INTRODUCER ? ["Some networks say no", "QR codes need both devices on the same Wi-Fi or hotspot. Six-digit codes work across networks, but some offices and mobile carriers block direct connections, and FluxDrop won’t route your files through a server to get around that."] : ["Same Wi-Fi or hotspot", "Without a server in the middle, devices on different networks can’t find each other."],
+  INTRODUCER ? ["Codes aren’t for storage", "Files sent with a code are deleted after 24 hours, and can’t be more than 1 GB. To send more, connect directly."] : ["Both devices must be open", "Files move only while FluxDrop is open on each one. There are no links that work later."],
+  INTRODUCER ? ["Some networks block direct links", "QR codes need both devices on the same Wi-Fi or hotspot. Six-digit codes work across networks, but some offices and mobile carriers block direct connections, and FluxDrop won’t route your files through a server to get around that."] : ["Same Wi-Fi or hotspot", "Without a server in the middle, devices on different networks can’t find each other."],
   ["Phones need to stay awake", "Locking an iPhone or switching apps pauses the browser and can end a transfer."],
   ["Your device does the work", "Very large photos and PDFs can be slow on older phones."],
 ];

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { INTRODUCER } from "@/config/introducer";
 import { kindOf, toolsFor } from "@/config/tools";
 import { usePageDrop } from "@/hooks/use-file-drop";
 import { inspect } from "@/lib/image-metadata";
@@ -72,7 +73,7 @@ export function DropSurface() {
           <>
             <h1 className="text-[clamp(52px,7.6vw,104px)] leading-[0.94] font-semibold tracking-[-0.055em]">Drop it.<br />Fix it.<br />Send it.</h1>
             <p className="mt-auto max-w-[40ch] pt-10 text-lg leading-relaxed text-soft lg:max-w-[34ch]">
-              Your files stay in this browser, or go straight to a device you connect. No account, no uploads.
+              {INTRODUCER ? "Tools work inside this browser. To share, send up to 1 GB with a six-digit code, or go straight to a nearby device. No account." : "Your files stay in this browser, or go straight to a device you connect. No account, no uploads."}
             </p>
           </>
         )}
@@ -85,7 +86,7 @@ export function DropSurface() {
             <ul>
               <li className="border-b border-on-lime/25">
                 <button onClick={send} className="group flex min-h-14 w-full items-center justify-between gap-3 text-left text-lg font-medium">
-                  Send to a device<Send className="size-5" />
+                  {INTRODUCER ? "Send with a code" : "Send to a device"}<Send className="size-5" />
                 </button>
               </li>
               {actions.map((t) => (
@@ -105,7 +106,7 @@ export function DropSurface() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Button variant="ink" size="lg" onClick={() => input.current?.click()}><Plus />Choose files</Button>
-              <Button asChild size="lg" variant="outline" className="border-on-lime hover:bg-on-lime/10"><Link href="/drop/">Connect a device</Link></Button>
+              <Button asChild size="lg" variant="outline" className="border-on-lime hover:bg-on-lime/10"><Link href={INTRODUCER ? "/drop/#receive" : "/drop/"}>{INTRODUCER ? "Receive files" : "Connect a device"}</Link></Button>
             </div>
           </div>
         )}

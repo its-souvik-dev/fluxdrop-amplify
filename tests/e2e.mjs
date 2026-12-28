@@ -1,11 +1,17 @@
 // Runs every browser suite at once. Each has its own server port and browser.
-// "codes" needs a build that looks for the introducer on this computer: npm run build:test
+// "codes" and "share" need a build that looks for the introducer on this computer: npm run build:test
 import { spawn } from "node:child_process";
-const suites = ["transfer", "delay", "files", "text", "together", "offline", "introducer", "codes"].filter((s) => !process.argv[2] || process.argv.slice(2).includes(s));
+import { introducer } from "./helpers.mjs";
+// "plain" is for the ordinary build, so it only runs when named.
+const named = process.argv.slice(2);
+const suites = named.length ? named : ["transfer", "delay", "files", "text", "together", "offline", "introducer", "codes", "share", "store"];
+// The site is built to look for one introducer address, so the suites that need it share one.
+const shared = suites.some((s) => s === "codes" || s === "share") ? await introducer(8787, "http://localhost:4189,http://localhost:4191") : () => {};
 const codes = await Promise.all(suites.map((s) => new Promise((done) => {
   let log = "";
-  const p = spawn(process.execPath, [`tests/e2e-${s}.mjs`]);
+  const p = spawn(process.execPath, [`tests/e2e-${s}.mjs`], { env: { ...process.env, INTRODUCER_READY: "1" } });
   p.stdout.on("data", (d) => { log += d; }); p.stderr.on("data", (d) => { log += d; });
   p.on("close", (c) => { console.log(log.trimEnd()); done(c ?? 1); });
 })));
+shared();
 process.exit(codes.some(Boolean) ? 1 : 0);

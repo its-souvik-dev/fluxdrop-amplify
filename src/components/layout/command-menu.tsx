@@ -8,7 +8,7 @@ import { cn } from "@/utils/cn";
 
 const PAGES = [
   { href: "/", name: "Home", hint: "Drop files", words: "start drop" },
-  { href: "/drop/", name: "Connect a device", hint: "Send and receive", words: "pair transfer send receive qr phone share" },
+  { href: "/drop/", name: "Share files", hint: "Send and receive", words: "code upload connect device pair transfer send receive qr phone share" },
   { href: "/tools/", name: "All tools", hint: "Browse", words: "list" },
   { href: "/privacy/", name: "Privacy", hint: "What leaves your device", words: "security offline proof" },
 ];

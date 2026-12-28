@@ -29,7 +29,7 @@ export function CodePairing() {
           {error ? <div role="alert"><p className="mb-4 max-w-[44ch] text-lg">{error}</p><Button onClick={() => void showCode()}>Get a new code</Button></div>
             : code ? <p className="font-mono text-[clamp(48px,11vw,92px)] leading-none font-medium tracking-tight" data-testid="my-code" data-code={code} aria-label={code.split("").join(" ")}>{code.slice(0, 3)}<span className="inline-block w-[0.3em]" />{code.slice(3)}</p>
             : <div className="h-[clamp(48px,11vw,92px)] w-full max-w-[400px] animate-pulse bg-raised" role="status" aria-label={connecting ? "Connecting" : "Getting a code"} />}
-          <p className="max-w-[44ch] text-soft">Open FluxDrop there, choose Devices, then Use a six-digit code. The code works once and lasts five minutes. Keep this page open.</p>
+          <p className="max-w-[44ch] text-soft">Open FluxDrop there, choose Share, Nearby, then Use a six-digit code. The code works once and lasts five minutes. Keep this page open.</p>
         </div>
         <div className="slip-b on-lime bg-lime text-on-lime">
           {connecting ? (

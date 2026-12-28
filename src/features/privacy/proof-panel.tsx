@@ -30,12 +30,12 @@ export function ProofPanel() {
     return () => { po.disconnect(); removeEventListener("online", net); removeEventListener("offline", net); };
   }, []);
 
-  const others = urls.filter((u) => new URL(u).origin !== location.origin);
+  const others = new Set([...urls.map((u) => new URL(u)).filter((u) => u.origin !== location.origin).map((u) => u.host), ...contacted]);
   return (
     <div className="border bg-panel">
       <dl className="grid sm:grid-cols-3">
         {[
-          ["Other sites contacted", String(others.length + contacted.length), contacted.length ? `For your six-digit code: ${contacted.join(" and ")}` : "Counted by your browser on this visit"],
+          ["Other sites contacted", String(others.size), contacted.length ? `For your six-digit code: ${contacted.join(" and ")}` : "Counted by your browser on this visit"],
           ["Sent to devices you paired", formatBytes(sent), "Directly, encrypted, never through us"],
           ["Your connection", online ? "Online" : "Offline", online ? "Try turning it off" : "Everything saved still works"],
         ].map(([k, v, note]) => (

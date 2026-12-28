@@ -9,7 +9,7 @@ import { cn } from "@/utils/cn";
 import { CommandMenu } from "./command-menu";
 import { Logo } from "./logo";
 
-const NAV = [{ href: "/drop/", label: "Devices" }, { href: "/tools/", label: "Tools" }, { href: "/privacy/", label: "Privacy" }];
+const NAV = [{ href: "/drop/", label: "Share" }, { href: "/tools/", label: "Tools" }, { href: "/privacy/", label: "Privacy" }];
 
 export function Header() {
   const path = usePathname();
