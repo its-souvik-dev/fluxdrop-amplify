@@ -1,7 +1,8 @@
 // After `next build`: lock each page down to its own scripts, then build the service worker.
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { headersFile, introducer, pagePolicy, RULES } from "./policy.mjs";
+import { keepOld } from "./keep-old.mjs";
+import { headersFile, introducer, live, pagePolicy, RULES } from "./policy.mjs";
 
 const out = "out";
 const all = (await readdir(out, { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`);
@@ -38,3 +39,4 @@ await writeFile(`${out}/sw.js`, sw);
 await writeFile(`${out}/_headers`, headersFile());
 console.log(introducer ? `Sharing by code: on, through ${introducer}` : "Sharing by code: off. Set \"introducer\" in site.config.json to turn them on.");
 console.log(`Locked ${pages} pages. Offline copy: ${files.length} files, ${(bytes / 1e6).toFixed(1)} MB. Engines: ${(engines.bytes / 1e6).toFixed(1)} MB.`);
+if (live) console.log(`Kept ${await keepOld(out, live, files)} files from earlier releases.`);

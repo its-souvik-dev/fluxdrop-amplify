@@ -1,6 +1,6 @@
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 152 137" className={className} aria-hidden="true" fill="currentColor">
+    <svg viewBox="0 0 152 137" width="24" height="22" className={className} aria-hidden="true" fill="currentColor">
       <path d="M21 0H152L116 40H66L39 70H0Z" />
       <path d="M64 57H131L61 137H11L49 94H19Z" />
     </svg>

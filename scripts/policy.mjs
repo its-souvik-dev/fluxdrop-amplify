@@ -3,6 +3,8 @@
 import { readFile } from "node:fs/promises";
 
 const site = JSON.parse(await readFile(new URL("../site.config.json", import.meta.url), "utf8"));
+/** Where the site is published, or nothing for a test build. */
+export const live = process.env.FLUXDROP_INTRODUCER === undefined ? (site.site ?? "").replace(/\/+$/, "") : "";
 /** FLUXDROP_INTRODUCER overrides the address for local testing. */
 export const introducer = (process.env.FLUXDROP_INTRODUCER ?? site.introducer).replace(/\/+$/, "");
 if (introducer && !/^(https:\/\/[\w.-]+|http:\/\/localhost)(:\d+)?$/.test(introducer)) throw new Error(`"${introducer}" isn't an introducer address. It should look like https://name.example.workers.dev`);
