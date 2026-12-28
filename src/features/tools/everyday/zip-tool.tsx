@@ -1,4 +1,6 @@
 "use client";
+import { FileName } from "@/features/preview/file-name";
+import { usePreview } from "@/stores/preview";
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -54,9 +56,9 @@ export function ZipTool() {
         {error && <Notice tone="error">{error}</Notice>}
         {inside && (
           <ul className="border-t">
-            {inside.slice(0, 500).map((f) => (
+            {inside.slice(0, 500).map((f, i) => (
               <li key={f.path} className="flex min-h-13 items-center gap-3 border-b">
-                <span className="min-w-0 grow truncate">{f.path}</span>
+                <FileName name={f.path} blob={f.blob} onOpen={() => usePreview.getState().open(inside.map((x) => ({ name: x.path, blob: x.blob, save: () => saveFile(x.blob, x.path.split("/").pop()!) })), i)} />
                 <span className="font-mono text-sm text-soft">{formatBytes(f.blob.size)}</span>
                 <Button variant="ghost" size="icon" aria-label={`Save ${f.path}`} onClick={() => saveFile(f.blob, f.path.split("/").pop()!)}><Download /></Button>
               </li>
@@ -74,7 +76,7 @@ export function ZipTool() {
         <>
           <Segmented label="Method" value={level} onChange={setLevel} options={[{ value: "6", label: "Smaller" }, { value: "0", label: "Faster" }]} />
           {progress !== null && <Progress value={progress} label="Packing" />}
-          <ResultActions label="Save ZIP" prepare={async () => {
+          <ResultActions label="Save ZIP" preview={false} prepare={async () => {
             setProgress(0);
             try {
               const r = await worker.run({ op: "zip", level: Number(level) as 0 | 6, files: tool.files.map(({ file }) => ({ file, path: pathOf(file) })) }, setProgress);

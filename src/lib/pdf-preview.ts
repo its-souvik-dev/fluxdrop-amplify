@@ -1,6 +1,6 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
-export async function openPdf(file: File): Promise<PDFDocumentProxy> {
+export async function openPdf(file: Blob): Promise<PDFDocumentProxy> {
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = "/engines/pdf.worker.min.mjs";
   try {

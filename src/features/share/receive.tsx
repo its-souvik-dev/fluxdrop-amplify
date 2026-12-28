@@ -3,9 +3,11 @@ import { Check, Copy, Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Progress } from "@/components/ui/controls";
+import { FileName } from "@/features/preview/file-name";
 import type { SharedFile } from "@/lib/cloud";
 import { copyText, saveFile } from "@/lib/download";
 import { errorText, JobWorker } from "@/lib/job-worker";
+import { usePreview } from "@/stores/preview";
 import { useShare } from "@/stores/share";
 import type { ZipJob, ZipResult } from "@/types/zip";
 import { formatBytes, plural } from "@/utils/format";
@@ -69,6 +71,7 @@ function Files() {
     } else saveFile(blob, base(f.name));
     setSaved((s) => new Set(s).add(i));
   };
+  const preview = (n: number) => usePreview.getState().open(files.map(({ f, i }) => ({ name: f.name, blob: blobs![i]!, save: () => void save(i) })), n);
   const saveAll = async () => {
     const worker = new JobWorker<ZipJob, ZipResult>(zipWorker);
     setZipping(true); setZipError("");
@@ -86,9 +89,9 @@ function Files() {
           {!onlyText && <p className="mt-1 text-soft">{formatBytes(opened!.size)}. Available until {new Date(found!.expires).toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" })}.</p>}
           {files.length > 0 && (
             <ul className="mt-5 max-h-[340px] overflow-y-auto border-y">
-              {files.slice(0, 300).map(({ f, i }) => (
+              {files.slice(0, 300).map(({ f, i }, n) => (
                 <li key={i} className="flex min-h-14 items-center gap-3 border-b last:border-0">
-                  <span className="min-w-0 grow truncate">{f.name}</span>
+                  <FileName name={f.name} blob={blobs?.[i]} onOpen={() => preview(n)} />
                   <span className="shrink-0 font-mono text-sm text-soft">{formatBytes(f.size)}</span>
                   {blobs && <Button variant={saved.has(i) ? "ghost" : "main"} aria-label={`Save ${f.name}`} onClick={() => void save(i)}>{saved.has(i) ? <Check /> : <Download />}{saved.has(i) ? "Saved" : "Save"}</Button>}
                 </li>
@@ -110,6 +113,7 @@ function Files() {
             ) : blobs ? (
               <>
                 <h2 className="text-[34px] leading-tight font-semibold" role="status" data-testid="arrived">{onlyText ? "That’s all of it" : files.length === 1 ? "It’s here. Now save it" : "They’re here. Now save them"}</h2>
+                {!onlyText && <p className="max-w-[34ch] text-lg">Choose a name to look at it first.</p>}
                 {files.length > 1 && <Button variant="ink" size="lg" className="self-start" disabled={zipping} onClick={() => void saveAll()}><Download />{zipping ? "Packing…" : "Save all as ZIP"}</Button>}
               </>
             ) : (

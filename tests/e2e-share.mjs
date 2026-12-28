@@ -31,6 +31,11 @@ const failed = await suite("share", [
     ok(await b.getByTestId("found").innerText() === "3 files", "wrong list");
     await b.getByRole("button", { name: "Download" }).click();
     await b.getByTestId("arrived").waitFor();
+    await b.getByRole("button", { name: "Preview small.txt" }).click();
+    ok(await b.getByTestId("preview-text").textContent() === "hello", "preview is wrong");
+    const [kept] = await Promise.all([b.waitForEvent("download"), b.getByTestId("preview").getByRole("button", { name: "Save", exact: true }).click()]);
+    ok(kept.suggestedFilename() === "small.txt", "saved the wrong file");
+    await b.getByRole("button", { name: "Close preview" }).click();
     ok(sha(await save(b, "big.bin")) === sha(big), "big file changed");
     ok((await save(b, "small.txt")).equals(small) && (await save(b, "empty.txt")).length === 0, "small files changed");
     ok(await b.getByTestId("message").textContent() === "Look at <b>this</b> 👋", "message changed");

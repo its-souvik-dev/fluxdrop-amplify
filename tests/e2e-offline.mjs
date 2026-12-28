@@ -1,3 +1,4 @@
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { ok, start, suite } from "./helpers.mjs";
 
 const ctx = await start(4187, { bare: true });
@@ -22,6 +23,11 @@ process.exit(await suite("offline", [
     await page.getByRole("radio", { name: "AVIF" }).click();
     const [d] = await Promise.all([page.waitForEvent("download"), page.getByTestId("save").click()]);
     ok(d.suggestedFilename().endsWith(".avif"), d.suggestedFilename());
+    const doc = await PDFDocument.create(); doc.addPage();
+    await page.goto(ctx.base);
+    await page.getByTestId("home-input").setInputFiles({ name: "a.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) });
+    await page.getByRole("button", { name: "Preview a.pdf" }).click();
+    await page.locator("canvas[data-drawn]").waitFor();
     await page.goto(`${ctx.base}/drop/#nearby`);
     await page.waitForFunction(() => document.querySelector('[data-testid="copy-link"]')?.dataset.link);
     await page.goto(`${ctx.base}/nowhere/`); await page.getByText("There’s no page here").waitFor();

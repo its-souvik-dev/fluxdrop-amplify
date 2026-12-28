@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice, Progress, Switch, TextArea } from "@/components/ui/controls";
+import { FileName } from "@/features/preview/file-name";
 import { usePageDrop } from "@/hooks/use-file-drop";
 import { copyText, saveFile } from "@/lib/download";
 import { errorText, JobWorker } from "@/lib/job-worker";
+import { usePreview } from "@/stores/preview";
 import { useTransfer, type TransferItem } from "@/stores/transfer";
 import type { ZipJob, ZipResult } from "@/types/zip";
 import { formatBytes, formatDuration, plural } from "@/utils/format";
@@ -156,6 +158,10 @@ function TextRow({ text, mine }: { text: string; mine: boolean }) {
 
 function ItemRow({ i }: { i: TransferItem }) {
   const cancel = useTransfer((s) => s.cancel);
+  const preview = () => {
+    const ready = useTransfer.getState().items.filter((x) => x.way === "in" && x.state === "done" && x.blob);
+    usePreview.getState().open(ready.map((x) => ({ name: x.name, blob: x.blob!, save: () => void saveItem(x) })), ready.findIndex((x) => x.id === i.id));
+  };
   const seconds = i.startedAt ? (performance.now() - i.startedAt) / 1000 : 0;
   const speed = seconds > 0.5 ? i.done / seconds : 0;
   return (
@@ -163,7 +169,7 @@ function ItemRow({ i }: { i: TransferItem }) {
       <div className="flex min-h-11 items-center gap-3">
         {i.way === "out" ? <ArrowUpRight className="size-5 shrink-0 text-soft" aria-label="Sending" /> : <ArrowDownLeft className="size-5 shrink-0" aria-label="Receiving" />}
         <div className="min-w-0 grow">
-          <p className="truncate font-medium">{i.name}</p>
+          {i.state === "done" && i.blob ? <FileName name={i.name} blob={i.blob} className="font-medium" onOpen={preview} /> : <p className="truncate font-medium">{i.name}</p>}
           <p className="text-sm text-soft">
             {i.state === "active" ? <span className="font-mono">{formatBytes(i.done)} of {formatBytes(i.size)}{speed > 0 && `, ${formatBytes(speed)}/s, ${formatDuration((i.size - i.done) / speed)} left`}</span>
               : `${formatBytes(i.size)}${i.state === "done" ? (i.way === "out" ? ", delivered" : i.saved ? ", saved" : ", ready to save") : `. ${i.note ?? "Waiting"}`}`}

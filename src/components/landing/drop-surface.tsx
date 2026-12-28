@@ -7,8 +7,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { INTRODUCER } from "@/config/introducer";
 import { kindOf, toolsFor } from "@/config/tools";
+import { FileName } from "@/features/preview/file-name";
 import { usePageDrop } from "@/hooks/use-file-drop";
 import { inspect } from "@/lib/image-metadata";
+import { usePreview } from "@/stores/preview";
 import { useTransfer } from "@/stores/transfer";
 import { useTray } from "@/stores/tray";
 import { cn } from "@/utils/cn";
@@ -50,10 +52,9 @@ export function DropSurface() {
               <span className="font-mono text-[15px] text-soft">{formatBytes(files.reduce((n, f) => n + f.file.size, 0))}</span>
             </div>
             <ul className="mt-5 max-h-[290px] overflow-y-auto border-y lg:max-w-[88%]">
-              {files.map(({ id, file }) => (
+              {files.map(({ id, file }, i) => (
                 <li key={id} className="flex items-center gap-3 border-b py-1 last:border-0">
-                  <Thumb file={file} />
-                  <span className="min-w-0 grow truncate text-[15px]">{file.name}</span>
+                  <FileName name={file.name} blob={file} className="py-0 text-[15px]" onOpen={() => usePreview.getState().open(files.map((x) => ({ name: x.file.name, blob: x.file })), i)} />
                   <span className="shrink-0 font-mono text-sm text-soft">{formatBytes(file.size)}</span>
                   <Button variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => remove(id)}><X /></Button>
                 </li>
@@ -112,22 +113,6 @@ export function DropSurface() {
         )}
       </div>
     </section>
-  );
-}
-
-function Thumb({ file }: { file: File }) {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    if (kindOf(file) !== "image" || file.size > 40_000_000) return;
-    const u = URL.createObjectURL(file);
-    setUrl(u);
-    return () => URL.revokeObjectURL(u);
-  }, [file]);
-  const ext = file.name.includes(".") ? file.name.split(".").pop()!.slice(0, 4) : "file";
-  return (
-    <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-[4px] bg-raised font-mono text-[13px] text-soft">
-      {url ? <img src={url} alt="" className="size-full object-cover" onError={() => setUrl(undefined)} /> : ext}
-    </span>
   );
 }
 

@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { LiveBar } from "@/components/layout/live-bar";
 import { OfflineSetup } from "@/components/layout/offline-setup";
+import { PreviewHost } from "@/features/preview/preview-host";
 import { SITE } from "@/config/site";
 import "@/styles/globals.css";
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <LiveBar />
         {children}
         <Footer />
+        <PreviewHost />
         <OfflineSetup />
       </body>
     </html>

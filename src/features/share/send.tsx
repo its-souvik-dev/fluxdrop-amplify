@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Notice, Progress, TextArea } from "@/components/ui/controls";
 import { Qr } from "@/components/ui/qr";
+import { FileName } from "@/features/preview/file-name";
 import { usePageDrop } from "@/hooks/use-file-drop";
 import { MAX_SHARE } from "@/lib/cloud";
 import { copyText } from "@/lib/download";
+import { usePreview } from "@/stores/preview";
 import { useShare } from "@/stores/share";
 import { useTransfer } from "@/stores/transfer";
 import { cn } from "@/utils/cn";
@@ -49,7 +51,7 @@ export function Send() {
             <ul className="mt-5 max-h-[250px] overflow-y-auto border-y">
               {files.slice(0, 200).map((f, i) => (
                 <li key={i} className="flex min-h-12 items-center gap-3 border-b last:border-0">
-                  <span className="min-w-0 grow truncate">{f.name}</span>
+                  <FileName name={f.name} blob={f} onOpen={() => usePreview.getState().open(files.map((x) => ({ name: x.name, blob: x })), i)} />
                   <span className="shrink-0 font-mono text-sm text-soft">{formatBytes(f.size)}</span>
                   <Button variant="ghost" size="icon" disabled={!!sending} aria-label={`Remove ${f.name}`} onClick={() => useTransfer.getState().unqueue(i)}><X /></Button>
                 </li>

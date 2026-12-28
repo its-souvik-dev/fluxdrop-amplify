@@ -32,6 +32,9 @@ process.exit(await suite("transfer", [
     const [d] = await Promise.all([b.waitForEvent("download"), b.getByRole("button", { name: "Save big.bin" }).click()]);
     ok(sha(await readFile(await d.path())) === sha(big), "file changed on the way");
     await a.locator('[data-way="out"][data-state="done"]').nth(1).waitFor();
+    await b.getByRole("button", { name: "Preview empty.txt" }).click();
+    await b.getByText("This file is empty.").waitFor();
+    await b.getByRole("button", { name: "Close preview" }).click();
   }],
   ["declines and cancels cleanly", async () => {
     await b.getByTestId("send-input").setInputFiles(join(dir, "empty.txt"));

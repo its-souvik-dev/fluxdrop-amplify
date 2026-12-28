@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Download, Send } from "lucide-react";
+import { ArrowRight, Download, Eye, Send } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,8 @@ import { Notice } from "@/components/ui/controls";
 import { toolsFor } from "@/config/tools";
 import { saveFile } from "@/lib/download";
 import { errorText, JobWorker } from "@/lib/job-worker";
+import { previewKind } from "@/lib/preview/kind";
+import { usePreview } from "@/stores/preview";
 import { useTransfer } from "@/stores/transfer";
 import { useTray } from "@/stores/tray";
 import type { ZipJob, ZipResult } from "@/types/zip";
@@ -16,8 +18,10 @@ import { zipWorker } from "@/workers/create";
 export interface Output { blob: Blob; name: string }
 
 /** Save, send, or carry the result into the next tool. */
-export function ResultActions({ label = "Save", outputs, prepare, busy, disabled, zipName = "fluxdrop.zip" }: {
+export function ResultActions({ label = "Save", outputs, prepare, busy, disabled, zipName = "fluxdrop.zip", preview = true }: {
   label?: string; outputs?: Output[]; prepare?: () => Promise<Output[]>; busy?: boolean; disabled?: boolean; zipName?: string;
+  /** Set to false when `prepare` makes something that can't be shown. */
+  preview?: boolean;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -48,12 +52,14 @@ export function ResultActions({ label = "Save", outputs, prepare, busy, disabled
       if (res.op === "zip") saveFile(res.blob, zipName);
     } finally { worker.dispose(); }
   });
+  const canPreview = outputs ? outputs.some((o) => previewKind(o.name, o.blob.type) !== "none") : preview;
   const off = disabled || busy || working;
   const followUps = next ? toolsFor(next).filter((t) => !path.includes(t.slug)).slice(0, 6) : [];
 
   return (
     <div className="flex flex-col gap-2">
       <Button size="lg" onClick={save} disabled={off} data-testid="save"><Download />{working || busy ? "Working…" : label}</Button>
+      {canPreview && <Button variant="outline" disabled={off} onClick={withFiles((f) => usePreview.getState().open(f.map((file) => ({ name: file.name, blob: file, save: () => saveFile(file, file.name) }))))}><Eye />Preview</Button>}
       <Button variant="outline" disabled={off} onClick={withFiles((f) => { queue(f); router.push("/drop/"); })}><Send />Send</Button>
       {next ? (
         <ul className="mt-1 border-y">
