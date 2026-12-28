@@ -11,3 +11,4 @@ fluxdrop-site.zip
 
 # Cloudflare sign-in details
 cloudflare.env
+tests/.tmp-*
