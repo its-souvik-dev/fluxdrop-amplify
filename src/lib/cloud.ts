@@ -6,6 +6,8 @@ const PIECE = 8 * 1024 * 1024;
 const TAG = 16;
 export const MAX_SHARE = 1_000_000_000;
 const AT_ONCE = 3;
+/** A piece that moves no data for this long is dropped and tried again. */
+const STALL = 15_000;
 const ROUNDS = 600_000;
 const MANIFEST = 0xffffffff;
 
@@ -61,15 +63,19 @@ function put(path: string, upload: string, data: ArrayBuffer, onBytes: (n: numbe
   return new Promise((done, fail) => {
     const x = new XMLHttpRequest();
     const stop = () => x.abort();
+    let stalled = false, timer = 0;
+    // Once everything is sent, storing the piece can take a while without any sign of progress.
+    const alive = (wait = STALL) => { clearTimeout(timer); timer = window.setTimeout(() => { stalled = true; x.abort(); }, wait); };
     x.open("PUT", INTRODUCER + path);
     x.setRequestHeader("X-Upload", upload);
     x.responseType = "json";
-    x.upload.onprogress = (e) => onBytes(e.loaded);
+    x.upload.onprogress = (e) => { onBytes(e.loaded); alive(e.loaded === e.total ? 60_000 : STALL); };
     x.onload = () => (x.status === 200 ? done(x.response) : fail(new CloudError(x.status)));
     x.onerror = () => fail(offline());
-    x.onabort = () => fail(new DOMException("Stopped", "AbortError"));
-    x.onloadend = () => signal.removeEventListener("abort", stop);
+    x.onabort = () => fail(stalled ? offline() : new DOMException("Stopped", "AbortError"));
+    x.onloadend = () => { clearTimeout(timer); signal.removeEventListener("abort", stop); };
     signal.addEventListener("abort", stop);
+    alive();
     x.send(data);
   });
 }
@@ -146,11 +152,28 @@ export async function openShare(f: Found, password = ""): Promise<Opened> {
 }
 
 /** Hands over decrypted bytes in order. Fetches a little ahead, and waits when `take` is slow. */
-export async function download(f: Found, o: Opened, take: (data: Uint8Array<ArrayBuffer>) => Promise<void>, signal: AbortSignal) {
+export async function download(f: Found, o: Opened, take: (data: Uint8Array<ArrayBuffer>) => Promise<void>, onProgress: (v: number) => void, signal: AbortSignal) {
   const count = piecesIn(o.size);
+  const got = new Array<number>(count).fill(0);
   const get = (i: number) => steady(async () => {
-    let r: Response, data: ArrayBuffer;
-    try { r = await fetch(`${INTRODUCER}/data/${f.key}/${i + 1}`, { signal }); data = await r.arrayBuffer(); } catch (e) { if (signal.aborted) throw e; throw offline(); }
+    const size = Math.min(PIECE + TAG, f.bytes - i * (PIECE + TAG));
+    const data = new Uint8Array(size);
+    const stall = new AbortController();
+    let timer = 0, at = 0, r: Response;
+    const alive = () => { clearTimeout(timer); timer = window.setTimeout(() => stall.abort(), STALL); };
+    try {
+      alive();
+      r = await fetch(`${INTRODUCER}/data/${f.key}/${i + 1}`, { signal: AbortSignal.any([signal, stall.signal]) });
+      if (r.ok) for (const reader = r.body!.getReader(); ;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (at + value.length > size) throw new Error("size");
+        data.set(value, at);
+        got[i] = at += value.length;
+        alive();
+        onProgress(got.reduce((a, b) => a + b, 0) / f.bytes);
+      }
+    } catch (e) { if (signal.aborted) throw e; throw offline(); } finally { clearTimeout(timer); }
     if (!r.ok) throw new CloudError(r.status, r.status === 404 ? "These files have just been removed." : undefined);
     try { return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv(i) }, o.key, data)); } catch { throw new CloudError(400, "Part of the download was damaged. Try again."); }
   }, signal);

@@ -1,4 +1,4 @@
-// For the build people get before an introducer is set up: codes must not appear anywhere.
+// For a build without a sharing service (FLUXDROP_INTRODUCER= npm run build): codes must not appear anywhere.
 import { readFile } from "node:fs/promises";
 import { ok, start, suite } from "./helpers.mjs";
 const ctx = await start(4190);

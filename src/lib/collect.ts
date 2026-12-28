@@ -12,7 +12,7 @@ export async function collect(f: Found, o: Opened, dir: string, onProgress: (v: 
   const ask = (m: object, move: Transferable[] = []) => { settle = Promise.withResolvers(); worker.postMessage(m, move); return settle.promise; };
 
   const blobs: Blob[] = [];
-  let id = "", got = 0, total = 0;
+  let id = "", got = 0;
   const open = () => { id = crypto.randomUUID(); got = 0; worker.postMessage({ op: "open", id, dir }); };
   /** Closes every file that is complete, including empty ones. */
   const advance = async () => {
@@ -31,11 +31,10 @@ export async function collect(f: Found, o: Opened, dir: string, onProgress: (v: 
         const piece = data.slice(at, at + o.files[blobs.length]!.size - got);
         const n = piece.length;
         await ask({ op: "write", id, data: piece.buffer }, [piece.buffer]);
-        at += n; got += n; total += n;
-        onProgress(total / o.size);
+        at += n; got += n;
         await advance();
       }
-    }, signal);
+    }, onProgress, signal);
     return blobs;
   } finally { worker.terminate(); }
 }

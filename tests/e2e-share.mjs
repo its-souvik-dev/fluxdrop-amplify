@@ -76,6 +76,19 @@ const failed = await suite("share", [
     await c.getByRole("button", { name: "Stop" }).click();
     await c.getByRole("button", { name: "Upload and get code" }).waitFor();
   }],
+  ["tries again when a download goes quiet", async () => {
+    await a.goto("about:blank"); await a.goto(`${ctx.base}/drop/`);
+    await a.getByTestId("share-input").setInputFiles(join(dir, "big.bin"));
+    await a.getByRole("button", { name: "Upload and get code" }).click();
+    const own = await codeOf(a);
+    let tries = 0;
+    await b.route("**/data/*/2", (r) => (tries++ ? r.continue() : undefined));
+    await receive(b, own);
+    await b.getByRole("button", { name: "Download" }).click();
+    await b.getByTestId("arrived").waitFor({ timeout: 30000 });
+    await b.unroute("**/data/*/2");
+    ok(tries === 2 && sha(await save(b, "big.bin")) === sha(big), "didn't recover");
+  }],
   ["sends files chosen on the home page", async () => {
     await a.goto(ctx.base);
     await a.getByTestId("home-input").setInputFiles(join(dir, "small.txt"));

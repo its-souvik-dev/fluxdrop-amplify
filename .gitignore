@@ -8,3 +8,6 @@ public/engines
 .wrangler
 .npm
 fluxdrop-site.zip
+
+# Cloudflare sign-in details
+cloudflare.env
