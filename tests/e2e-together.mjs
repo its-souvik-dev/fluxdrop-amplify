@@ -9,23 +9,23 @@ process.exit(await suite("together", [
   ["pairs", async () => { await pair(a, b, ctx.base); }],
   ["types in one note from both sides at once", async () => {
     await nav(a, "Write together");
-    await a.getByRole("button", { name: "New note" }).last().click();
-    await a.getByTestId("note").fill("Hello world");
+    await a.getByRole("button", { name: /^(New|Private) note$/ }).last().click();
+    await a.getByTestId("note").pressSequentially("Hello world");
     await a.getByRole("button", { name: /Type together/ }).click();
     await b.getByText(/sharing a note with/).waitFor(); await nav(b, "Open");
-    await b.waitForFunction(() => document.querySelector('[data-testid="note"]')?.value === "Hello world");
-    const caret = (p, at) => p.getByTestId("note").evaluate((el, i) => { el.focus(); el.setSelectionRange(i, i); }, at);
+    await b.waitForFunction(() => document.querySelector('[data-testid="note"]')?.innerText.trim() === "Hello world");
+    const caret = async (p, at) => { await p.getByTestId("note").click(); await p.waitForTimeout(700); await p.keyboard.press(process.platform === "darwin" ? (at ? "Meta+ArrowRight" : "Meta+ArrowLeft") : at ? "End" : "Home"); };
     await caret(a, 0); await caret(b, 11);
-    await Promise.all([a.getByTestId("note").pressSequentially("AAA 👋 ", { delay: 15 }), b.getByTestId("note").pressSequentially(" BBBBBB", { delay: 15 })]);
+    await Promise.all([a.keyboard.type("AAA 👋 ", { delay: 15 }), b.keyboard.type(" BBBBBB", { delay: 15 })]);
     await a.waitForTimeout(500);
-    const [x, y] = await Promise.all([a, b].map((p) => p.getByTestId("note").inputValue()));
+    const [x, y] = await Promise.all([a, b].map((p) => p.getByTestId("note").locator("p").first().innerText()));
     ok(x === y && x === "AAA 👋 Hello world BBBBBB", `${x} | ${y}`);
     // Even in the same spot, each person's word stays whole.
     await caret(a, 0); await caret(b, 0);
-    await Promise.all([a.getByTestId("note").pressSequentially("quick", { delay: 15 }), b.getByTestId("note").pressSequentially("brown", { delay: 15 })]);
+    await Promise.all([a.keyboard.type("quick", { delay: 15 }), b.keyboard.type("brown", { delay: 15 })]);
     await a.waitForTimeout(500);
-    const z = await b.getByTestId("note").inputValue();
-    ok(z === await a.getByTestId("note").inputValue() && z.includes("quick") && z.includes("brown"), z);
+    const z = await b.getByTestId("note").locator("p").first().innerText();
+    ok(z === await a.getByTestId("note").locator("p").first().innerText() && z.includes("quick") && z.includes("brown"), z);
   }],
   ["shares a screen, stops, and shares the other way", async () => {
     for (const [from, to] of [[a, b], [b, a]]) {

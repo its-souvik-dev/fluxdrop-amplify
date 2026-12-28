@@ -10,7 +10,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => TOOLS.map(({ slug }) => ({ slug }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tool = toolBySlug((await params).slug);
-  return tool ? { title: tool.name, description: `${tool.blurb} Works in your browser, with no uploads and no account.` } : {};
+  return tool ? { title: tool.name, description: `${tool.blurb} Works in your browser${tool.group === "Together" ? "" : ", with no uploads"} and no account.` } : {};
 }
 
 export default async function ToolPage({ params }: Props) {

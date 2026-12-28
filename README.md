@@ -39,7 +39,7 @@ Limits are in `introducer/src/files.ts` and `wrangler.jsonc`: 1 GB per code, 24 
 - `src/config/tools.ts` lists every tool. `src/features/tools/tool-view.tsx` connects each to its screen.
 - `src/workers/` does the heavy work off the main thread. Each worker type has one job.
 - `src/lib/signal.ts` packs a WebRTC handshake into a QR code. `src/features/transfer/peer.ts` runs the link.
-- `introducer/` is the Cloudflare service behind six-digit codes. `files.ts` keeps shared files for a day. `index.ts` introduces two devices that want to connect directly.
+- `introducer/` is the Cloudflare service behind six-digit codes. `files.ts` keeps shared files for a day. `notes.ts` runs notes that several people edit at once. `index.ts` introduces two devices that want to connect directly.
 - `src/lib/cloud.ts` encrypts, uploads and downloads shared files. `src/features/share/` has the screens.
 - `src/lib/` holds logic with no interface. It's covered by `tests/lib.test.ts`.
 - `scripts/postbuild.mjs` writes each page's security policy and the service worker.
@@ -48,6 +48,8 @@ Limits are in `introducer/src/files.ts` and `wrangler.jsonc`: 1 GB per code, 24 
 
 - QR pairing uses no STUN, TURN or signalling server, so both devices must be on the same network.
 - Files shared with a code are encrypted in the browser. Without a password the key is stored beside them, so only a password keeps them private from whoever runs the service.
+- Live notes are Yjs documents, up to 1 MB, 20 people each and 2,000 at once. The service can read them. `src/lib/note-link.ts` keeps a note in step and catches up after a dropped connection.
+- Idle notes must let the service sleep, or they use up the free allowance. That's why cursors are sent only when they move, and pings are answered automatically.
 - Connecting nearby with six digits uses the introducer and Cloudflare's STUN. There is no TURN, so some networks still block the connection.
 - Those codes can be guessed, so both people confirm three words before anything is shared. The first device commits to a random number before the words are worked out. Don't remove either step.
 - `@jsquash/avif` is loaded from its single-threaded file on purpose. Its main entry hangs the bundler.

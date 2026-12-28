@@ -1,3 +1,5 @@
+import { INTRODUCER } from "./introducer";
+
 export type ToolGroup = "Images" | "PDF" | "Together" | "Privacy" | "Everyday" | "Developer";
 export type FileKind = "image" | "pdf" | "zip" | "other";
 
@@ -25,7 +27,7 @@ export const TOOLS: Tool[] = [
   { slug: "organize-pdf", name: "Reorder and rotate PDF", group: "PDF", blurb: "Move, turn and delete pages.", words: "arrange rotate delete pages sort", takes: ["pdf"] },
   { slug: "images-to-pdf", name: "Images to PDF", group: "PDF", blurb: "Put photos or scans into one PDF.", words: "jpg png scan document photo convert", takes: ["image"] },
   { slug: "screen-share", name: "Share your screen", group: "Together", blurb: "Show a screen, window or tab on a nearby device, with sound.", words: "present broadcast display cast mirror stream" },
-  { slug: "notepad", name: "Notepad", group: "Together", blurb: "Write notes that stay on this device, or type together live.", words: "notes text collaborate shared live write markdown" },
+  { slug: "notepad", name: "Notepad", group: "Together", blurb: INTRODUCER ? "Write with other people live using a six-digit code, or keep notes on this device." : "Write notes that stay on this device, or type together live.", words: "code room editor google docs notes text collaborate shared live write markdown" },
   { slug: "encrypt-file", name: "Encrypt a file", group: "Privacy", blurb: "Lock a file with a passphrase, or open one you locked.", words: "decrypt password protect lock age secure secret", takes: ANY },
   { slug: "password-generator", name: "Password generator", group: "Privacy", blurb: "Strong random passwords and passphrases you can remember.", words: "passphrase random secure diceware" },
   { slug: "password-checker", name: "Password checker", group: "Privacy", blurb: "See how long a password would take to guess, and why.", words: "strength audit auditor crack security test" },

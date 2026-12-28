@@ -1,6 +1,6 @@
 /**
- * Two small jobs for FluxDrop: keeping files for a day (files.ts), and introducing two
- * browsers that want to talk directly (this file).
+ * Three small jobs for FluxDrop: keeping files for a day (files.ts), notes that several people
+ * edit at once (notes.ts), and introducing two browsers that want to talk directly (this file).
  *
  * Introduces two browsers to each other by a six-digit code, then forgets them.
  *
@@ -12,11 +12,14 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import { files, type Shelf } from "./files";
+import { note, type Note } from "./notes";
 
 export { Shelf } from "./files";
+export { Note } from "./notes";
 
 export interface Env {
   SHELF: DurableObjectNamespace<Shelf>;
+  NOTES: DurableObjectNamespace<Note>;
   FILES: R2Bucket;
   /** Most bytes to hold at once, for everyone together. */
   MAX_STORED: string;
@@ -66,6 +69,7 @@ export default {
       return out;
     }
 
+    if (pathname.startsWith("/note/")) return note(request, env, pathname.slice(1).split("/"), visitor(request), refuse);
     if (pathname === "/host") {
       if (!(await env.HOSTS.limit({ key: visitor(request) })).success) return refuse(SLOW_DOWN);
       for (let i = 0; i < 6; i++) {

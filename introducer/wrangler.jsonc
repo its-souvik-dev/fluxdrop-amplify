@@ -12,8 +12,8 @@
     // All stored files together, in bytes. R2 is free up to 10 GB, so this stays under it.
     "MAX_STORED": "9000000000"
   },
-  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "SHELF", "class_name": "Shelf" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Shelf"] }],
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "SHELF", "class_name": "Shelf" }, { "name": "NOTES", "class_name": "Note" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Shelf"] }, { "tag": "v2", "new_sqlite_classes": ["Note"] }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "fluxdrop-files" }],
   "ratelimits": [
     { "name": "HOSTS", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },

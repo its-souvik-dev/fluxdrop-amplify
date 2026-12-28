@@ -19,6 +19,8 @@ const MAX_BYTES = 1_000_000_000 + 16 * 120;
 const UPLOAD_TIME = 2 * 3600_000;
 const KEEP = 24 * 3600_000;
 const PER_VISITOR = 3e9;
+/** Shared notes open at once. Each holds up to 1 MB, so together they stay well inside the free storage. */
+const MAX_NOTES = 2000, NOTES_PER_VISITOR = 40;
 
 const hex = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, "0")).join("");
 const digest = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -34,17 +36,34 @@ export class Shelf extends DurableObject<Env> {
     super(ctx, env);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS files (id TEXT PRIMARY KEY, code TEXT UNIQUE, key TEXT, upload TEXT, token TEXT, owner TEXT, bytes INTEGER, ready INTEGER DEFAULT 0, lock TEXT DEFAULT '', manifest TEXT DEFAULT '', expires INTEGER)`);
     this.sql.exec("CREATE TABLE IF NOT EXISTS salt (value TEXT)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS notes (code TEXT PRIMARY KEY, owner TEXT)");
   }
 
   private one(where: "id" | "code", value: string) { return this.sql.exec<Row>(`SELECT * FROM files WHERE ${where} = ? AND expires > ?`, value, Date.now()).toArray()[0]; }
   private sum(where = "1", ...v: string[]) { return this.sql.exec<{ n: number }>(`SELECT COALESCE(SUM(bytes), 0) AS n FROM files WHERE ${where}`, ...v).one().n; }
 
-  async reserve(bytes: number, visitor: string) {
-    if (!Number.isSafeInteger(bytes) || bytes < 16 || bytes > MAX_BYTES) return { error: "big" } satisfies Refusal;
-    // Addresses are only kept scrambled, and only as long as the file.
+  /** Addresses are only kept scrambled, and only as long as the file or note. */
+  private async scramble(visitor: string) {
     let salt = this.sql.exec<{ value: string }>("SELECT value FROM salt").toArray()[0]?.value;
     if (!salt) this.sql.exec("INSERT INTO salt VALUES (?)", (salt = hex(16)));
-    const owner = await digest(salt + visitor);
+    return digest(salt + visitor);
+  }
+
+  /** Picks a free code for a shared note, unless there are too many already. */
+  async openNote(visitor: string): Promise<string | null> {
+    const owner = await this.scramble(visitor);
+    const count = (where = "1", ...v: string[]) => this.sql.exec<{ c: number }>(`SELECT COUNT(*) AS c FROM notes WHERE ${where}`, ...v).one().c;
+    if (count() >= MAX_NOTES || count("owner = ?", owner) >= NOTES_PER_VISITOR) return null;
+    let code = "";
+    do code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000).padStart(6, "0"); while (this.sql.exec("SELECT 1 FROM notes WHERE code = ?", code).toArray().length);
+    this.sql.exec("INSERT INTO notes VALUES (?, ?)", code, owner);
+    return code;
+  }
+  closeNote(code: string) { this.sql.exec("DELETE FROM notes WHERE code = ?", code); }
+
+  async reserve(bytes: number, visitor: string) {
+    if (!Number.isSafeInteger(bytes) || bytes < 16 || bytes > MAX_BYTES) return { error: "big" } satisfies Refusal;
+    const owner = await this.scramble(visitor);
     if (this.sum("owner = ?", owner) + bytes > PER_VISITOR) return { error: "yours" } satisfies Refusal;
     if (this.sum() + bytes > Number(this.env.MAX_STORED)) return { error: "full" } satisfies Refusal;
 

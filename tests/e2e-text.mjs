@@ -95,11 +95,23 @@ process.exit(await suite("text", [
   }],
   ["keeps notes after a reload", async () => {
     await open("notepad");
-    await page.getByRole("button", { name: "New note" }).last().click();
-    await page.getByTestId("note").fill("Shopping\nmilk"); await page.getByRole("button", { name: "List" }).click();
-    ok(await page.getByTestId("note").inputValue() === "Shopping\n- milk", await page.getByTestId("note").inputValue());
-    await page.waitForTimeout(600); await page.reload();
+    await page.getByRole("button", { name: /^(New|Private) note$/ }).last().click();
+    const note = page.getByTestId("note");
+    await note.click(); await page.keyboard.type("Shopping"); await page.keyboard.press("Enter"); await page.getByRole("button", { name: "Bulleted list" }).click(); await page.keyboard.type("milk");
+    await page.waitForTimeout(600); await page.keyboard.type("!");
+    ok(await note.locator("ul li").innerText() === "milk!", await note.innerHTML());
+    await page.reload();
     await page.getByRole("button", { name: "Shopping", exact: true }).click();
-    ok(await page.getByTestId("note").inputValue() === "Shopping\n- milk", "note lost");
+    ok(await note.locator("ul li").innerText() === "milk!" && await note.locator("p").first().innerText() === "Shopping", "note lost");
+  }],
+  ["keeps notes written before the formatting tools", async () => {
+    // What the old notepad saved: the text "# Plan\n- [x] done\n- [ ] next" in a plain field.
+    const Y = await import("yjs"), d = new Y.Doc(); d.getText("t").insert(0, "# Plan\n\n- [x] done\n- [ ] next");
+    await page.evaluate((data) => localStorage.setItem("fluxdrop-notes", JSON.stringify([{ id: "old", updated: 1, data }])), Buffer.from(Y.encodeStateAsUpdate(d)).toString("base64"));
+    for (let i = 0; i < 2; i++) {
+      await page.reload(); await page.getByRole("button", { name: "Plan", exact: true }).click();
+      ok(await page.getByTestId("note").locator("h1").innerText() === "Plan" && await page.getByTestId("note").locator("li").count() === 2 && await page.getByTestId("note").locator('li[data-checked="true"] > div').innerText() === "done", await page.getByTestId("note").innerHTML());
+      await page.waitForTimeout(600);
+    }
   }],
 ], ctx));

@@ -30,7 +30,7 @@ async function fromPassword(password: string, salt: Uint8Array<ArrayBuffer>) {
 }
 
 const WHY: Record<number, string> = {
-  404: "Nothing is stored under that code. Check the digits. Codes stop working after 24 hours. If the other person is using Nearby, choose Nearby here too.",
+  404: "Nothing is stored under that code. Check the digits. Codes stop working after 24 hours. If the other person is using Nearby, choose Nearby here too. For a live note, open Notepad.",
   413: "That's over the 1 GB limit. Send it directly instead, which has no limit.",
   429: "Too many tries from this connection. Wait a minute, then try again.",
   507: "Storage is full right now. Try again later, or send directly.",
