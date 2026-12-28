@@ -36,6 +36,9 @@ function plain(n: Part): string {
 }
 const textOf = (doc: Y.Doc) => plain(noteBody(doc)) || oldText(doc).toString();
 
+/** A note with nothing in it that isn't shared with anyone. */
+export const blankNote = () => { const { list, live } = useNotes.getState(); return list.find((n) => !n.room && n.id !== live && noteBody(docs.get(n.id)!).length <= 1 && !textOf(docs.get(n.id)!).trim())?.id; };
+
 export const useNotes = create<NotesState>((set, get) => {
   const write = () => {
     clearTimeout(timer);

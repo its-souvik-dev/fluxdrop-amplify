@@ -85,7 +85,8 @@
 /* The notepad's writing area. */
 .note { min-height: min(56vh, 520px); padding: 20px; font-size: 17px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; font-variant-ligatures: none; }
 @media (min-width: 640px) { .note { padding: 28px 32px; } }
-.note:focus-visible { outline: 2px solid var(--ink); outline-offset: -1px; }
+/* The blinking cursor shows where typing goes. */
+.note:focus-visible { outline: none; }
 .note > * + * { margin-top: 0.6em; }
 .note h1 { font-size: 30px; line-height: 1.2; font-weight: 600; }
 .note h2 { font-size: 24px; line-height: 1.25; font-weight: 600; }
@@ -107,3 +108,22 @@
 .note .is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--soft); pointer-events: none; }
 .collaboration-carets__caret { position: relative; margin: 0 -1px; border-left: 2px solid; pointer-events: none; word-break: normal; }
 .collaboration-carets__label { position: absolute; top: -1.35em; left: -2px; padding: 1px 6px; color: #fff; font: 500 12px/1.4 var(--font-sans); white-space: nowrap; user-select: none; }
+/* Colours chosen in a note are saved for light pages. On dark ones they're lifted to stay readable. */
+.dark :is(.note, .note-swatches) [data-colour="red"] { color: #ff9b8a !important; }
+.dark :is(.note, .note-swatches) [data-colour="orange"] { color: #ffb871 !important; }
+.dark :is(.note, .note-swatches) [data-colour="green"] { color: #7fdcb4 !important; }
+.dark :is(.note, .note-swatches) [data-colour="blue"] { color: #93bdff !important; }
+.dark :is(.note, .note-swatches) [data-colour="pink"] { color: #ff9dcb !important; }
+.dark :is(.note, .note-swatches) [data-colour="grey"] { color: #a9b3ac !important; }
+.dark .note mark [data-colour] { color: inherit !important; }
+.note-swatches [data-colour="red"] { color: #b3261e; }
+.note-swatches [data-colour="orange"] { color: #9a4a00; }
+.note-swatches [data-colour="green"] { color: #0b6e4f; }
+.note-swatches [data-colour="blue"] { color: #1d5fd1; }
+.note-swatches [data-colour="pink"] { color: #b0186b; }
+.note-swatches [data-colour="grey"] { color: #5f6963; }
+.note .tableWrapper { overflow-x: auto; }
+.note table { border-collapse: collapse; width: 100%; table-layout: fixed; min-width: 360px !important; }
+.note :is(td, th) { border: 1px solid var(--line-strong); padding: 8px 10px; vertical-align: top; text-align: left; position: relative; }
+.note th { background: var(--raised); font-weight: 600; }
+.note .selectedCell { outline: 2px solid var(--ink); outline-offset: -2px; }

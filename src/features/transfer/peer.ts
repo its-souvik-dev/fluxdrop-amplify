@@ -162,7 +162,7 @@ export class Peer {
   }
   sendText(text: string) { this.send({ t: "text", text }); }
 
-  sendNote(id: string, data: string, full: boolean) { this.send({ t: "note", id, data, full }); }
+  sendNote(id: string, data: string, full: boolean) { this.send({ t: "note2", id, data, full }); }
 
   // Screen ------------------------------------------------------------
   async shareScreen(stream: MediaStream, maxBitrate: number) {
@@ -292,7 +292,7 @@ export class Peer {
     switch (m.t) {
       case "hello": return this.on.hello(m.name);
       case "text": return this.on.text(m.text);
-      case "note": return this.on.note(m.id, m.data, m.full);
+      case "note2": return this.on.note(m.id, m.data, m.full);
       case "rtc": return void this.terms(m.type, m.sdp);
       case "screen": if (!m.on) this.on.screen(null); return;
       case "bye": return this.finish("bye");

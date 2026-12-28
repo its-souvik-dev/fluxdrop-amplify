@@ -21,6 +21,8 @@ const GONE = 70_000;
 const NOT_FOUND = 4404, ENDED = 4410, BIG = 4413, CROWDED = 4423, BAD = 4400;
 /** First byte of each binary message. */
 const HAVE = 0, EDIT = 1;
+/** Pages from before notes had colours and tables delete what they don't recognise, for everyone. */
+const FORMAT = 2;
 
 const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 const pack = (kind: number, data: Uint8Array) => { const m = new Uint8Array(data.length + 1); m[0] = kind; m.set(data, 1); return m; };
@@ -173,6 +175,9 @@ export class Note extends DurableObject<Env> {
 /** Sends a connection to its note, or says why it can't. */
 export async function note(request: Request, env: Env, path: string[], visitor: string, refuse: (code: number) => Response): Promise<Response> {
   const [, code = "", key] = path;
+  // The oldest pages say nothing about their version and don't know 4426, so they get a reason they can show.
+  const version = new URL(request.url).searchParams.get("v");
+  if (!(Number(version) >= FORMAT)) return refuse(version ? 4426 : 4503);
   const go = (code: string, to: string) => env.NOTES.getByName(code).fetch(new Request(`https://note${to}`, request));
   if (code === "new") {
     if (!(await env.HOSTS.limit({ key: `note ${visitor}` })).success) return refuse(4429);

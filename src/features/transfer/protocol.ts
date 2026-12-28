@@ -12,7 +12,8 @@ export type Control =
   | { t: "ack"; id: string; bytes: number }
   | { t: "saved"; id: string }
   | { t: "stop"; id: string; reason: "cancelled" | "failed" }
-  | { t: "note"; id: string; data: string; full: boolean }
+  /** Renamed when notes gained colours and tables, which older pages would delete. They ignore this. */
+  | { t: "note2"; id: string; data: string; full: boolean }
   | { t: "rtc"; type: "offer" | "answer"; sdp: string }
   | { t: "screen"; on: boolean }
   | { t: "commit"; hash: string }
@@ -48,7 +49,7 @@ export function parseControl(raw: string): Control | null {
     case "file": case "end": case "saved": return id(m.id) ? { t: m.t, id: m.id } : null;
     case "ack": return id(m.id) && Number.isSafeInteger(m.bytes) && (m.bytes as number) >= 0 ? { t: "ack", id: m.id, bytes: m.bytes as number } : null;
     case "stop": return id(m.id) ? { t: "stop", id: m.id, reason: m.reason === "cancelled" ? "cancelled" : "failed" } : null;
-    case "note": return id(m.id) && str(m.data, 4_000_000) ? { t: "note", id: m.id, data: m.data, full: m.full === true } : null;
+    case "note2": return id(m.id) && str(m.data, 4_000_000) ? { t: "note2", id: m.id, data: m.data, full: m.full === true } : null;
     case "rtc": return (m.type === "offer" || m.type === "answer") && str(m.sdp, 100_000) ? { t: "rtc", type: m.type, sdp: m.sdp } : null;
     case "screen": return { t: "screen", on: m.on === true };
     case "commit": return hex32(m.hash) ? { t: "commit", hash: m.hash } : null;

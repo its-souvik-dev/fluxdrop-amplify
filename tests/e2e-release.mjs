@@ -11,7 +11,7 @@ const visit = async (failures, path = "/") => {
   await page.goto(ctx.base + path).catch(() => {});
   return { page, pages: () => pages, close: () => context.close() };
 };
-const styled = (page) => page.waitForFunction(() => getComputedStyle(document.documentElement).visibility === "visible" && getComputedStyle(document.body).marginTop === "0px" && document.querySelector("h1"), null, { timeout: 12000 });
+const styled = (page) => page.waitForFunction(() => document.body && getComputedStyle(document.documentElement).visibility === "visible" && getComputedStyle(document.body).marginTop === "0px" && document.querySelector("h1"), null, { timeout: 12000 });
 
 process.exit(await suite("release", [
   ["loads again when styling is missing, and keeps the whole address", async () => {

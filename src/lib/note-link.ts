@@ -10,12 +10,15 @@ const WHY: Record<number, string> = {
   4410: "This live note has ended. Your copy stays on this device.",
   4413: "This note has reached the size limit for live notes, so your last change isn't being shared. Your copy stays on this device.",
   4423: "This note is full. Up to 20 people can write in one note at a time.",
+  4426: "FluxDrop has been updated. Reload this page to open live notes. Your copy stays on this device.",
   4429: "Too many tries from this connection. Wait a minute, then try again.",
   4503: "No more live notes can be opened right now. Try again later.",
 };
 
 export interface RoomKey { code: string; key: string; token?: string }
-export interface NoteLink { close(): void; end(token: string): void }
+/** Raised when notes can hold something older pages would damage. The service turns those pages away. */
+const FORMAT = 2;
+export interface NoteLink { close(): void; /** Swaps anything missing with the service now. "live" is reported once both have everything. */ sync(): void; end(token: string): void }
 
 /**
  * Keeps a note in step with everyone else in it. If the connection drops, typing carries on,
@@ -27,6 +30,7 @@ export function linkNote(doc: Y.Doc, who: Awareness, start: "new" | { code: stri
   let ws: WebSocket, room: RoomKey | undefined, over = false, tries = 0;
   let edits: Uint8Array[] = [], moved = false;
   let flushing: ReturnType<typeof setTimeout> | undefined, beat: ReturnType<typeof setInterval> | undefined, again: ReturnType<typeof setTimeout> | undefined, pong = 0;
+  let late: ReturnType<typeof setTimeout> | undefined;
 
   const ready = () => ws.readyState === WebSocket.OPEN;
   const flush = () => {
@@ -61,7 +65,7 @@ export function linkNote(doc: Y.Doc, who: Awareness, start: "new" | { code: stri
   function open() {
     clearTimeout(again);
     const at = room ?? (start === "new" ? undefined : start);
-    const mine = (ws = new WebSocket(`${INTRODUCER.replace(/^http/, "ws")}/note/${at ? at.code + (at.key ? `/${at.key}` : "") : "new"}`));
+    const mine = (ws = new WebSocket(`${INTRODUCER.replace(/^http/, "ws")}/note/${at ? at.code + (at.key ? `/${at.key}` : "") : "new"}?v=${FORMAT}`));
     mine.binaryType = "arraybuffer";
     mine.onmessage = (e: MessageEvent<string | ArrayBuffer>) => {
       if (over || mine !== ws) return;
@@ -73,6 +77,7 @@ export function linkNote(doc: Y.Doc, who: Awareness, start: "new" | { code: stri
             const missing = Y.encodeStateAsUpdate(doc, body);
             if (missing.length > 2) mine.send(pack(EDIT, missing));
             tries = 0;
+            clearTimeout(late);
             on.status("live");
           }
         } catch { /* A damaged message. The next reconnect puts it right. */ }
@@ -106,7 +111,7 @@ export function linkNote(doc: Y.Doc, who: Awareness, start: "new" | { code: stri
 
   function close() {
     over = true;
-    clearTimeout(flushing); clearTimeout(again); clearInterval(beat);
+    clearTimeout(flushing); clearTimeout(again); clearTimeout(late); clearInterval(beat);
     doc.off("update", edited);
     who.onLocal = null;
     removeEventListener("online", wake); removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", seen);
@@ -118,5 +123,14 @@ export function linkNote(doc: Y.Doc, who: Awareness, start: "new" | { code: stri
   who.onLocal = () => { moved = true; soon(); };
   addEventListener("online", wake); addEventListener("pagehide", flush); document.addEventListener("visibilitychange", seen);
   open();
-  return { close: () => { if (!over) { flush(); close(); } }, end: (token) => { if (ready()) ws.send(JSON.stringify({ t: "end", token })); } };
+  const sync = () => {
+    if (over) return;
+    if (!ready()) return wake();
+    flush();
+    ws.send(pack(HAVE, Y.encodeStateVector(doc)));
+    // No answer means the connection has gone quietly, so start a new one.
+    clearTimeout(late);
+    late = setTimeout(() => { if (over) return; ws.onclose = null; ws.close(); tries = 0; retry(); }, 5000);
+  };
+  return { sync, close: () => { if (!over) { flush(); close(); } }, end: (token) => { if (ready()) ws.send(JSON.stringify({ t: "end", token })); } };
 }
