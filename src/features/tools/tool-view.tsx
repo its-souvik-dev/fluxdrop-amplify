@@ -28,6 +28,16 @@ const VIEWS: Record<string, ComponentType> = {
   "jwt-decoder": dynamic(() => import("./developer/jwt-tool").then((m) => m.JwtTool), { ssr: false, loading }),
   "json-formatter": dynamic(() => import("./developer/json-tool").then((m) => m.JsonTool), { ssr: false, loading }),
   "diff-checker": dynamic(() => import("./developer/diff-tool").then((m) => m.DiffTool), { ssr: false, loading }),
+  "code-formatter": dynamic(() => import("./developer/code-tool").then((m) => m.CodeTool), { ssr: false, loading }),
+  "data-converter": dynamic(() => import("./developer/convert-tool").then((m) => m.ConvertTool), { ssr: false, loading }),
+  "regex-tester": dynamic(() => import("./developer/regex-tool").then((m) => m.RegexTool), { ssr: false, loading }),
+  "id-generator": dynamic(() => import("./developer/id-tool").then((m) => m.IdTool), { ssr: false, loading }),
+  "timestamp": dynamic(() => import("./developer/time-tool").then((m) => m.TimeTool), { ssr: false, loading }),
+  "cron": dynamic(() => import("./developer/cron-tool").then((m) => m.CronTool), { ssr: false, loading }),
+  "url-encoder": dynamic(() => import("./developer/url-tool").then((m) => m.UrlTool), { ssr: false, loading }),
+  "text-hash": dynamic(() => import("./developer/hash-tool").then((m) => m.HashTool), { ssr: false, loading }),
+  "colour-converter": dynamic(() => import("./developer/colour-tool").then((m) => m.ColourTool), { ssr: false, loading }),
+  "number-converter": dynamic(() => import("./developer/number-tool").then((m) => m.NumberTool), { ssr: false, loading }),
 };
 
 export function ToolView({ slug }: { slug: string }) {

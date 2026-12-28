@@ -41,6 +41,16 @@ export const TOOLS: Tool[] = [
   { slug: "base64", name: "Base64", group: "Developer", blurb: "Encode or decode text and files.", words: "encode decode url safe data uri" },
   { slug: "jwt-decoder", name: "JWT decoder", group: "Developer", blurb: "Read a token, check when it expires and verify its signature.", words: "json web token bearer verify hmac claims" },
   { slug: "diff-checker", name: "Diff checker", group: "Developer", blurb: "Compare two texts by line, word or character.", words: "compare text code changes difference" },
+  { slug: "code-formatter", name: "Code formatter", group: "Developer", blurb: "Tidy JavaScript, TypeScript, HTML, CSS, SQL and more.", words: "beautify prettier pretty lint indent js ts jsx scss markdown yaml sql" },
+  { slug: "data-converter", name: "Data converter", group: "Developer", blurb: "Switch between JSON, YAML and CSV, or turn data into TypeScript types.", words: "json yaml csv typescript interface convert spreadsheet excel" },
+  { slug: "regex-tester", name: "Regex tester", group: "Developer", blurb: "Try a pattern on your text and see every match and group.", words: "regular expression pattern match replace regexp" },
+  { slug: "id-generator", name: "UUID generator", group: "Developer", blurb: "Make random or time-ordered IDs, and read when one was made.", words: "uuid guid ulid nanoid unique identifier random" },
+  { slug: "timestamp", name: "Timestamp converter", group: "Developer", blurb: "Turn Unix times into dates in any time zone, and back.", words: "unix epoch date time zone iso utc milliseconds" },
+  { slug: "cron", name: "Cron schedule", group: "Developer", blurb: "See what a cron schedule means and when it runs next.", words: "crontab job schedule expression timer" },
+  { slug: "url-encoder", name: "URL encoder", group: "Developer", blurb: "Encode or decode web addresses, and see each part.", words: "percent uri query string parameters escape decode" },
+  { slug: "text-hash", name: "Text hash and HMAC", group: "Developer", blurb: "Get SHA-256, SHA-512, MD5 and signed hashes of text.", words: "sha256 md5 sha1 hmac webhook signature digest" },
+  { slug: "colour-converter", name: "Colour converter", group: "Developer", blurb: "Change between hex, RGB, HSL and OKLCH, and check contrast.", words: "color palette hex rgb hsl oklch contrast wcag accessibility shades picker" },
+  { slug: "number-converter", name: "Number bases", group: "Developer", blurb: "Convert between decimal, hex, binary and octal.", words: "binary hexadecimal octal decimal radix bits" },
 ];
 
 export const TOOL_GROUPS: ToolGroup[] = ["Images", "PDF", "Together", "Privacy", "Everyday", "Developer"];
