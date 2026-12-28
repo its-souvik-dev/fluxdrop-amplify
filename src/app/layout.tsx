@@ -36,7 +36,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${geist.variable} ${mono.variable} ${space.variable} dark`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript + ";" + styleScript }} /></head>
-      <body className="flex min-h-dvh flex-col">
+      {/* Browser extensions add their own attributes here before the page starts. */}
+      <body className="flex min-h-dvh flex-col" suppressHydrationWarning>
         <a href="#main" className="sr-only z-50 bg-main px-4 py-3 text-on-main focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
         <Header />
         <LiveBar />

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { copyText, saveFile } from "@/lib/download";
 import { noteBody, noteDoc, notePresence, oldText } from "@/stores/notes";
 import { plural, safeName } from "@/utils/format";
+import { OwnLine } from "./note-caret";
 import { Cell, HeadCell, LookMark, Tinted } from "./note-format";
 import { Toolbar } from "./note-toolbar";
 
@@ -31,6 +32,7 @@ export function NoteEditor({ id, title, bar }: { id: string; title: string; bar:
       TaskList, TaskItem.configure({ nested: true }), Tinted, LookMark, Subscript, Superscript,
       Table.configure({ resizable: false, renderWrapper: true }), TableRow, HeadCell, Cell, TextAlign.configure({ types: ["heading", "paragraph"] }), Markdown,
       Placeholder.configure({ placeholder: "Write something…" }),
+      OwnLine.configure({ doc: noteDoc(id)! }),
       Collaboration.configure({ fragment: noteBody(noteDoc(id)!) }),
       CollaborationCaret.configure({ provider: { awareness: notePresence(id) }, user: notePresence(id).getLocalState()?.user ?? { name: "Guest", color: "#0b6e4f" } }),
     ],
